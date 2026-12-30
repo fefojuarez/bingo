@@ -1,0 +1,20 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Bingo musical · coordinador</title><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0 auto;max-width:480px;padding:14px;font-family:sans-serif;background:#f6f4ef;color:#14305c;text-align:center}
+button{font:inherit;font-weight:bold;padding:14px 18px;margin:6px;border:2px solid #14305c;border-radius:30px;background:#f5c9d6;color:#14305c}
+#v{aspect-ratio:16/9;width:100%}li{text-align:left;padding:4px 0}</style></head><body>
+<h1>Coordinador</h1><div id="v"></div><h2 id="t" aria-live="polite">Tocá Siguiente</h2>
+<button id="nx">Siguiente</button><button id="re">Repetir</button><button id="st">Pausar</button><br><button id="z">Nueva partida</button>
+<h3 id="c"></h3><ol id="l"></ol>
+<script>
+const T=[["Sabes - Los del Fuego", "ikVdN5-JHmo", 41], ["Jurabas tú - Los del Fuego", "5zdfSP1VtUU", 81], ["Caraluna - Bacilos", "BmdxKtTkO7w", 47], ["No podrás - Cristian Castro", "Pk3XB-77PsA", 48], ["Azul - Cristian Castro", "29NM6ySmwfQ", 120], ["Si no te hubieras ido - Marco Antonio Solís", "yDKYK-9yh7o", 104], ["Si te vas - Shakira", "cNIoW9HIhr4", 50], ["Pies descalzos - Shakira", "-lrktj2n5HU", 67], ["Lloviendo estrellas - Cristian Castro", "hfgoNrC1O_k", 57], ["Ahora te puedes marchar - Luis Miguel", "pCBfCmHQw58", 90], ["Provócame - Chayanne", "o3wTtYzYVgY", 43]],$=i=>document.getElementById(i);let done=[],p,ready=false,sure=false;
+try{done=JSON.parse(localStorage.getItem('dj'))||[]}catch(e){}
+function draw(){try{localStorage.setItem('dj',JSON.stringify(done))}catch(e){}$('c').textContent='Ya sonaron '+done.length+' de '+T.length;$('l').textContent='';done.forEach(i=>{const x=document.createElement('li');x.textContent=T[i][0];$('l').append(x)})}
+function play(i){if(!ready){$('t').textContent='Cargando YouTube, probá de nuevo';return false}$('t').textContent=T[i][0];p.loadVideoById({videoId:T[i][1],startSeconds:T[i][2],endSeconds:T[i][2]+30});return true}
+window.onYouTubeIframeAPIReady=()=>{p=new YT.Player('v',{videoId:T[0][1],playerVars:{playsinline:1,origin:location.origin},events:{onReady:()=>ready=true,onError:()=>$('t').textContent+=' (este video no carga)'}})};
+$('nx').onclick=()=>{const left=T.map((_,i)=>i).filter(i=>!done.includes(i));if(!left.length){$('t').textContent='Ya sonaron todas';return}const i=left[Math.floor(Math.random()*left.length)];if(play(i)){done.push(i);draw()}};
+$('re').onclick=()=>{if(done.length)play(done[done.length-1])};
+$('st').onclick=()=>{if(ready)p.pauseVideo()};
+$('z').onclick=()=>{if(!sure){sure=true;$('z').textContent='Tocá otra vez para borrar';return}sure=false;$('z').textContent='Nueva partida';done=[];if(ready)p.stopVideo();$('t').textContent='Tocá Siguiente';draw()};
+draw();
+if(location.protocol==='file:')$('t').textContent='Abrí esta página desde el link de GitHub, no desde el archivo';
+</script><script src="https://www.youtube.com/iframe_api"></script></body></html>
